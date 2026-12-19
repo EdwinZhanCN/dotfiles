@@ -1,0 +1,10 @@
+{{- $name := promptStringOnce . "name" "Your name for Git commits" -}}
+{{- $email := promptStringOnce . "email" "Your email for Git commits (e.g. GitHub noreply)" -}}
+{{- $gitSshSign := promptBoolOnce . "git_ssh_sign" "Enable Git SSH commit signing (~/.ssh/id_ed25519)" true -}}
+{{- $runGhAuth := promptBoolOnce . "run_gh_auth" "Run interactive 'gh auth login' after setup" false -}}
+
+[data]
+    name = {{ $name | quote }}
+    email = {{ $email | quote }}
+    git_ssh_sign = {{ $gitSshSign }}
+    run_gh_auth = {{ $runGhAuth }}

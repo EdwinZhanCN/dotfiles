@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Trigger re-run automatically whenever dot_config/mise/config.toml changes:
+# mise config sha256: {{ include "dot_config/mise/config.toml" | sha256sum }}
+
+export PATH="$HOME/.local/bin:$PATH"
+
+if ! command -v mise >/dev/null 2>&1; then
+  echo "mise not found in PATH; skipping mise install." >&2
+  exit 1
+fi
+
+echo "==> Installing CLI tools declared in ~/.config/mise/config.toml..."
+mise trust "$HOME/.config/mise/config.toml"
+mise install --yes

@@ -1,0 +1,25 @@
+[tools]
+# Prompt
+starship = "latest"
+
+# Modern CLI essentials
+fzf = "latest"
+zoxide = "latest"
+bat = "latest"
+ripgrep = "latest"
+fd = "latest"
+eza = "latest"
+jq = "latest"
+btop = "latest"
+
+# Git & GitHub workflow
+gh = "latest"
+lazygit = "latest"
+
+# AI coding agent
+opencode = "latest"
+
+# Language toolchains
+uv = "latest"
+go = "latest"
+"github:voidzero-dev/vite-plus" = "latest"

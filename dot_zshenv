@@ -1,0 +1,11 @@
+# Loaded for all zsh invocations (including non-interactive SSH / rex commands).
+# Keep this minimal and side-effect free.
+
+typeset -U path PATH
+path=(
+  "$HOME/.local/bin"
+  "$HOME/.local/share/mise/shims"
+  "$HOME/go/bin"
+  $path
+)
+export PATH

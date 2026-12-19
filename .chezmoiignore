@@ -1,0 +1,6 @@
+README.md
+LICENSE
+.gitignore
+{{ if ne .chezmoi.os "linux" }}
+.chezmoiscripts/**
+{{ end }}

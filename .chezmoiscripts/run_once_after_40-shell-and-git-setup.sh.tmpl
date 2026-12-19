@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
+
+# 1. Switch default login shell to zsh
+if command -v zsh >/dev/null 2>&1; then
+  ZSH_PATH="$(command -v zsh)"
+  if [[ "${SHELL:-}" != "$ZSH_PATH" ]]; then
+    echo "==> Changing default shell to $ZSH_PATH..."
+    chsh -s "$ZSH_PATH" || echo "Note: run 'chsh -s $ZSH_PATH' manually if password prompt was skipped."
+  fi
+fi
+
+# 2. Generate ed25519 SSH key for Git auth & commit signing (if enabled and missing)
+{{- if .git_ssh_sign }}
+SSH_KEY="$HOME/.ssh/id_ed25519"
+if [[ ! -f "$SSH_KEY" ]]; then
+  echo "==> Generating ed25519 SSH key at $SSH_KEY..."
+  mkdir -p "$HOME/.ssh"
+  chmod 700 "$HOME/.ssh"
+  ssh-keygen -t ed25519 -C {{ .email | quote }} -f "$SSH_KEY"
+else
+  echo "==> SSH key already exists at $SSH_KEY, skipping generation."
+fi
+{{- end }}
+
+# 3. Optional interactive GitHub CLI login + SSH signing key upload
+{{- if .run_gh_auth }}
+if command -v gh >/dev/null 2>&1; then
+  if ! gh auth status >/dev/null 2>&1; then
+    echo "==> Launching 'gh auth login -p ssh'..."
+    gh auth login -p ssh
+  fi
+{{- if .git_ssh_sign }}
+  if [[ -f "$HOME/.ssh/id_ed25519.pub" ]] && gh auth status >/dev/null 2>&1; then
+    echo "==> Uploading SSH signing key to GitHub..."
+    gh ssh-key add "$HOME/.ssh/id_ed25519.pub" --type signing --title "$(hostname)-signing" || true
+  fi
+{{- end }}
+fi
+{{- end }}
+
+echo "==> Setup complete! Start a new shell or run: exec zsh"
